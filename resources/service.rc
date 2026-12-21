@@ -1,0 +1,4 @@
+101 ICON "RCCService.ico"
+
+102 RCDATA "server.lua"
+103 RCDATA "DETOURS-LICENSE.txt"

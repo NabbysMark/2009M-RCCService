@@ -1,0 +1,3 @@
+LIBRARY RCC
+EXPORTS
+    RccEntry @1

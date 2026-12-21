@@ -1,0 +1,12 @@
+/out/
+*.dll
+*.lib
+*.obj
+*.exe
+*.res
+*.exp
+*.zip
+*.log
+*.dpapi
+.env
+.vs/
