@@ -4,6 +4,38 @@ An x86 Windows DLL for render and game-server jobs with the 0.16.11.1 client. Th
 
 This RCCService requires this build: [Download the client from Google Drive](https://drive.google.com/drive/folders/1f3ZRoc7Ieq-kOpK9uKkASMGWOjaM_27N)
 
+## Render showcase
+
+| [Avatar](#avatar-render) | [Place](#place-render) | [Model](#model-render) |
+| :---: | :---: | :---: |
+| [<img src="docs/showcase/avatar.png" width="216" alt="Classic smiling avatar with a blue torso and green legs">](docs/showcase/avatar.png) | [<img src="docs/showcase/place.png" width="384" alt="Thrillville's red roller coaster loops against a cloudy sky">](docs/showcase/place.png) | [<img src="docs/showcase/model.png" width="216" alt="Beacon Bot, a yellow and blue brick robot with a red antenna">](docs/showcase/model.png) |
+| Classic avatar · 640 × 640 | Thrillville · 1280 × 720 | Beacon Bot · 400 × 400 |
+
+These are PNGs returned by `POST /OpenJob`. Select an image to open it at full size. The avatar and model have transparent backgrounds.
+
+<details>
+<summary>Reproduce these renders</summary>
+
+After [setting up RCC_TOKEN](#set-up-rcc_token), send each JSON object as a separate request. The avatar uses the default appearance.
+
+```json
+{"jobType":"render","renderType":"avatar","width":640,"height":640}
+```
+
+The place example uses the client's `content/Thrillville.rbxl` file. The place file is separate from this repository.
+
+```json
+{"jobType":"render","renderType":"place","placeUrl":"rbxasset://Thrillville.rbxl"}
+```
+
+Copy [BeaconBot.rbxm](content/BeaconBot.rbxm) into the client's `content` folder for the model example.
+
+```json
+{"jobType":"render","renderType":"model","modelUrl":"rbxasset://BeaconBot.rbxm"}
+```
+
+</details>
+
 ## Build
 
 Use Visual Studio 2022 C++ x86 build tools, the Windows SDK and Microsoft Detours for x86. The tested Detours version is 4.0.1. Set VCPKG_ROOT to your vcpkg directory or set DETOURS_INCLUDE and DETOURS_LIB to the directories containing detours.h and the x86 detours.lib. Set VCVARS to vcvars32.bat if the Visual Studio installation is not detected.

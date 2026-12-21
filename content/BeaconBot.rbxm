@@ -1,0 +1,247 @@
+<roblox version="4"><External>null</External><External>nil</External><Item class="Model" referent="Bot"><Properties><string name="Name">Beacon</string></Properties>
+<Item class="Part" referent="P0"><Properties>
+<string name="Name">Body</string><bool name="Anchored">true</bool>
+<int name="BrickColor">24</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>9</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>9</X><Y>7</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P1"><Properties>
+<string name="Name">Panel</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>9</Y><Z>-3</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>7</X><Y>5</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P2"><Properties>
+<string name="Name">Meter</string><bool name="Anchored">true</bool>
+<int name="BrickColor">1</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>10</Y><Z>-3.6</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>5</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P3"><Properties>
+<string name="Name">Button</string><bool name="Anchored">true</bool>
+<int name="BrickColor">21</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-2</X><Y>8</Y><Z>-3.6</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P4"><Properties>
+<string name="Name">Button</string><bool name="Anchored">true</bool>
+<int name="BrickColor">24</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>8</Y><Z>-3.6</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P5"><Properties>
+<string name="Name">Button</string><bool name="Anchored">true</bool>
+<int name="BrickColor">11</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>2</X><Y>8</Y><Z>-3.6</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P6"><Properties>
+<string name="Name">Belt</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>8</X><Y>1</Y><Z>5</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P7"><Properties>
+<string name="Name">Neck</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>13</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>4</X><Y>1</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P8"><Properties>
+<string name="Name">Head</string><bool name="Anchored">true</bool>
+<int name="BrickColor">24</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>17</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>12</X><Y>7</Y><Z>7</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P9"><Properties>
+<string name="Name">Face</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>17</Y><Z>-3.5</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>10</X><Y>5</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P10"><Properties>
+<string name="Name">Smile</string><bool name="Anchored">true</bool>
+<int name="BrickColor">1</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>15.5</Y><Z>-4</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>3</X><Y>1</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P11"><Properties>
+<string name="Name">Aerial</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>22</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>3</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P12"><Properties>
+<string name="Name">Beacon</string><bool name="Anchored">true</bool>
+<int name="BrickColor">21</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>0</X><Y>24</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>3</X><Y>2</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P13"><Properties>
+<string name="Name">Eye</string><bool name="Anchored">true</bool>
+<int name="BrickColor">11</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-3</X><Y>17.5</Y><Z>-4</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P14"><Properties>
+<string name="Name">Ear</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-6.5</X><Y>17</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>4</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P15"><Properties>
+<string name="Name">Ear pad</string><bool name="Anchored">true</bool>
+<int name="BrickColor">21</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-7.5</X><Y>17</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>3</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P16"><Properties>
+<string name="Name">Leg</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-2.5</X><Y>3.5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>3</X><Y>3</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P17"><Properties>
+<string name="Name">Boot</string><bool name="Anchored">true</bool>
+<int name="BrickColor">23</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-2.5</X><Y>1</Y><Z>-1</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>4</X><Y>2</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P18"><Properties>
+<string name="Name">Shoulder</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-5.5</X><Y>11</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>2</X><Y>3</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P19"><Properties>
+<string name="Name">Arm</string><bool name="Anchored">true</bool>
+<int name="BrickColor">23</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-7</X><Y>9</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>3</X><Y>5</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P20"><Properties>
+<string name="Name">Wrist</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-7</X><Y>5.5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>2</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P21"><Properties>
+<string name="Name">Hand</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-7</X><Y>4.5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>4</X><Y>1</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P22"><Properties>
+<string name="Name">Claw</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-8.5</X><Y>3</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>2</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P23"><Properties>
+<string name="Name">Claw</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>-5.5</X><Y>3</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>2</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P24"><Properties>
+<string name="Name">Eye</string><bool name="Anchored">true</bool>
+<int name="BrickColor">11</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>3</X><Y>17.5</Y><Z>-4</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>1</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P25"><Properties>
+<string name="Name">Ear</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>6.5</X><Y>17</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>4</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P26"><Properties>
+<string name="Name">Ear pad</string><bool name="Anchored">true</bool>
+<int name="BrickColor">21</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>7.5</X><Y>17</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>3</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P27"><Properties>
+<string name="Name">Leg</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>2.5</X><Y>3.5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>3</X><Y>3</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P28"><Properties>
+<string name="Name">Boot</string><bool name="Anchored">true</bool>
+<int name="BrickColor">23</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>2.5</X><Y>1</Y><Z>-1</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>4</X><Y>2</Y><Z>6</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P29"><Properties>
+<string name="Name">Shoulder</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>5.5</X><Y>11</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>2</X><Y>3</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P30"><Properties>
+<string name="Name">Arm</string><bool name="Anchored">true</bool>
+<int name="BrickColor">23</int><token name="FormFactor">1</token>
+<token name="TopSurface">3</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>7</X><Y>9</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>3</X><Y>5</Y><Z>4</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P31"><Properties>
+<string name="Name">Wrist</string><bool name="Anchored">true</bool>
+<int name="BrickColor">199</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>7</X><Y>5.5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>2</X><Y>2</Y><Z>2</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P32"><Properties>
+<string name="Name">Hand</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>7</X><Y>4.5</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>4</X><Y>1</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P33"><Properties>
+<string name="Name">Claw</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>5.5</X><Y>3</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>2</Y><Z>3</Z></Vector3></Properties></Item>
+<Item class="Part" referent="P34"><Properties>
+<string name="Name">Claw</string><bool name="Anchored">true</bool>
+<int name="BrickColor">26</int><token name="FormFactor">1</token>
+<token name="TopSurface">0</token><token name="BottomSurface">0</token>
+<CoordinateFrame name="CFrame"><X>8.5</X><Y>3</Y><Z>0</Z>
+<R00>1</R00><R01>0</R01><R02>0</R02><R10>0</R10><R11>1</R11><R12>0</R12><R20>-0</R20><R21>0</R21><R22>1</R22></CoordinateFrame>
+<Vector3 name="size"><X>1</X><Y>2</Y><Z>3</Z></Vector3></Properties></Item>
+</Item></roblox>
