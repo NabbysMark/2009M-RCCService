@@ -41,11 +41,58 @@ Use `http://127.0.0.1:64989` with `Authorization: Bearer <RCC_TOKEN>`. Send JSON
 | POST | /RenewJob | Reset the job lease |
 | POST | /CloseJob | Stop a game job |
 
+### Avatar render
+
 An avatar request returns a base64 PNG.
 
 ```json
 {"jobType":"render","renderType":"avatar","width":400,"height":400,"hideSky":true}
 ```
+
+### Place render
+
+Send `POST /OpenJob` with `renderType` set to `place`. The request uses a local filename in `place`. The `placeUrl` field belongs to game-server jobs.
+
+```json
+{
+  "jobType": "render",
+  "renderType": "place",
+  "place": "Thrillville.rbxl",
+  "width": 1280,
+  "height": 720,
+  "hideSky": false,
+  "delayMs": 0
+}
+```
+
+**Prepare the scene first.** Group the scene objects into a single Model in Studio and export it as `content/RCCPlaces/Thrillville.rbxm` under the client directory. RCC replaces the request's `.rbxl` extension with `.rbxm` when looking up the model. Renaming a place file alone won't convert it. To use a saved viewpoint, include a Camera as a direct child of the Model. RCC uses the first such Camera.
+
+| Field | Default | Accepted values |
+| --- | --- | --- |
+| `place` | Required | A filename ending in `.rbxl`. Use 1–96 ASCII letters, digits, spaces, underscores or hyphens before the extension. Start with a letter, digit or underscore. |
+| `width`, `height` | 1280 × 720 | Integers from 1 to 2048 pixels each |
+| `hideSky` | `false` | Set to `true` to key out the pink sky using the included content files. |
+| `delayMs` | 0 | Integer from 0 to 5000. Increase this if assets need time to load. |
+
+**Save the PNG with PowerShell.** Set `RCC_TOKEN` in the shell to the same value the host uses. A successful request returns HTTP 200 with the PNG encoded as plain base64 text.
+
+```powershell
+$headers = @{ Authorization = "Bearer $env:RCC_TOKEN" }
+$body = @{
+    jobType = 'render'
+    renderType = 'place'
+    place = 'Thrillville.rbxl'
+} | ConvertTo-Json -Compress
+
+$png = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:64989/OpenJob' `
+    -Headers $headers -ContentType 'application/json' -Body $body -TimeoutSec 30
+$path = Join-Path $PWD 'Thrillville.png'
+[IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($png))
+```
+
+If RCC reports `GetObjects failed to load prepared place`, check the filename, the `RCCPlaces` directory and the exported model's root class.
+
+### Game server
 
 A game job returns HTTP 202. Poll /GetJob with the jobId to check startup. Replace the example place with an existing local file.
 
