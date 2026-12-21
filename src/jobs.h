@@ -3,6 +3,35 @@
 #include <charconv>
 #include <variant>
 
+namespace games {
+static string origin(string url,const char* variable="RCC_GAME_ORIGIN",string fallback="https://testsite2.roblox.com"){
+    char buf[256]{};
+    check(GetEnvironmentVariableA(variable,buf,sizeof(buf))<sizeof(buf),"configured origin too long");
+    string allowed=*buf?buf:fallback;
+    if(url.empty())url=allowed;
+    if(url.back()=='/')url.pop_back();
+    check(url==allowed&&url.size()<256&&(url.rfind("https://",0)==0||url.rfind("http://",0)==0)&&
+        url.size()>url.find("//")+2&&url.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-:",url.find("//")+2)==string::npos,
+        "baseUrl must match RCC_GAME_ORIGIN (scheme and host, optional port, no path)");
+    return url;
+}
+static void validatePlace(const string& url,const string& allowed){
+    if(url.empty())return;
+    check(url.size()<=2048&&url.find_first_not_of(
+        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_~/?&=+%:")==string::npos,
+        "invalid placeUrl characters");
+    if(url.rfind("rbxasset://",0)==0){
+        string file=url.substr(11);
+        check(file.size()>5&&file.size()<=120&&file.substr(file.size()-5)==".rbxl"&&
+            file.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.",0)==string::npos
+            &&file.find("..")==string::npos,"expected rbxasset://filename.rbxl");
+        return;
+    }
+    check(url.rfind(allowed+"/",0)==0&&url.size()>allowed.size()+1,
+        "placeUrl must use the configured place origin or rbxasset://filename.rbxl");
+}
+}
+
 // Job envelopes are flat. Reject duplicate keys, nested input, and lossy casts.
 namespace jobs {
 using Field=variant<string,int,bool>;
@@ -95,17 +124,40 @@ inline void validateAppearance(const string& url){
 }
 inline Job renderJob(Object fields){
     const string kind=field<string>(fields,"renderType","");
-    check(kind=="avatar"||kind=="place","renderType must be avatar or place");
+    check(kind=="avatar"||kind=="place"||kind=="model","renderType must be avatar, model or place");
     Job j{};
     j.player=kind=="avatar";
-    j.w=field<int>(fields,"width",j.player?400:1280);
-    j.h=field<int>(fields,"height",j.player?400:720);
+    j.model=kind=="model";
+    j.w=field<int>(fields,"width",kind=="place"?1280:400);
+    j.h=field<int>(fields,"height",kind=="place"?720:400);
     check(j.w>=1&&j.h>=1&&j.w<=2048&&j.h<=2048,"dimensions must be 1..2048");
-    j.sky=field<bool>(fields,"hideSky",j.player);
+    j.sky=field<bool>(fields,"hideSky",kind!="place");
     if(j.player){
         j.appearance=field<string>(fields,"characterAppearanceUrl","");
         validateAppearance(j.appearance);
+    }else if(j.model){
+        j.assetUrl=field<string>(fields,"modelUrl","");
+        auto& url=j.assetUrl;
+        check(!url.empty(),"modelUrl is required");
+        if(url.rfind("rbxasset://",0)==0){
+            string file=url.substr(11);
+            check(file.size()>5&&file.size()<=120&&file.substr(file.size()-5)==".rbxm"&&
+                file.front()!='/'&&file.find("..")==string::npos&&file.find("//")==string::npos&&
+                file.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_./- ")==string::npos,
+                "expected rbxasset://filename.rbxm");
+        }else{
+            auto allowed=games::origin("","RCC_MODEL_ORIGIN",games::origin("","RCC_PLACE_ORIGIN",games::origin("")));
+            check(url.rfind(allowed+"/",0)==0&&url.size()>allowed.size()+1&&url.find_first_not_of(
+                "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_~/?&=+%:")==string::npos,
+                "modelUrl must use the configured model origin");
+        }
+    }else if(fields.count("placeUrl")){
+        check(!fields.count("place"),"specify only one of placeUrl or place");
+        j.assetUrl=field<string>(fields,"placeUrl","");
+        check(!j.assetUrl.empty(),"placeUrl cannot be empty");
+        games::validatePlace(j.assetUrl,games::origin("","RCC_PLACE_ORIGIN",games::origin("")));
     }else{
+        check(fields.count("place")!=0,"expected placeUrl or place");
         string name=field<string>(fields,"place","");
         check(name.size()>5&&name.size()<=101&&name.substr(name.size()-5)==".rbxl","place must be a local .rbxl filename");
         name.resize(name.size()-5);

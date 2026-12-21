@@ -11,9 +11,9 @@ struct RenderPart {
     bool attached=false;
 };
 struct Job {
-    string appearance;
+    string appearance,assetUrl;
     int w=0,h=0;
-    bool sky=false,player=false;
+    bool sky=false,player=false,model=false;
     char place[100]{};
     int delay=0;
     bool camera=false;

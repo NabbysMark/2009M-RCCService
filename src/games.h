@@ -130,17 +130,6 @@ static void supervise(shared_ptr<Server> s){
     lock_guard guard(registry);
     s->finished=GetTickCount64();
 }
-static string origin(string url,const char* variable="RCC_GAME_ORIGIN",string fallback="https://testsite2.roblox.com"){
-    char buf[256]{};
-    check(GetEnvironmentVariableA(variable,buf,sizeof(buf))<sizeof(buf),"configured origin too long");
-    string allowed=*buf?buf:fallback;
-    if(url.empty())url=allowed;
-    if(url.back()=='/')url.pop_back();
-    check(url==allowed&&url.size()<256&&(url.rfind("https://",0)==0||url.rfind("http://",0)==0)&&
-        url.size()>url.find("//")+2&&url.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-:",url.find("//")+2)==string::npos,
-        "baseUrl must match RCC_GAME_ORIGIN (scheme and host, optional port, no path)");
-    return url;
-}
 static pair<int,string> control(string op,jobs::Object fields){
     using jobs::field;
     auto id=field<string>(fields,"jobId","");

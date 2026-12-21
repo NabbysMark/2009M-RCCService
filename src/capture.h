@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include "place_source.h"
 #include <d3d9.h>
 #include <detours.h>
 #include <mutex>
@@ -384,6 +385,8 @@ static string run(Job j){
     check(mainWindow&&!IsIconic(mainWindow),"restore Studio first");
     if(cleanupPending)check(cleanupSky(),"previous sky cleanup still pending");
     check(resetState(),"previous render cleanup still pending");
+    places::TemporaryModel model;
+    if(!j.assetUrl.empty())model.prepare(j);
     RenderState state;
     state.begin(j.player,true,j.appearance);
     if(j.place[0]||j.camera||!j.parts.empty()){
@@ -391,16 +394,14 @@ static string run(Job j){
         if(j.place[0]){
             // Only the validated ASCII asset stem crosses into the fixed scene loader.
             sceneCommand+="local scene=game:GetObjects('rbxasset://RCCPlaces/"+string(j.place)+".rbxm')[1]\n";
-            sceneCommand+=R"lua(
-assert(scene and scene.className=='Model')
-state.scene=scene
-)lua";
-            check(command(10),"GetObjects failed to load prepared place");
+            sceneCommand+=j.model?"assert(scene)\n":"assert(scene and scene.className=='Model')\n";
+            sceneCommand+="state.scene=scene";
+            check(command(10),"GetObjects failed to load prepared place or model");
             sceneCommand=R"lua(
 local scene=_G.RCC_RenderState_6947.scene
 scene.Parent=game.Workspace
 )lua";
-            check(command(10),"could not parent place to Workspace");
+            check(command(10),"could not parent scene to Workspace");
             sceneCommand=R"lua(
 local scene=_G.RCC_RenderState_6947.scene
 local cam=game.Workspace.CurrentCamera

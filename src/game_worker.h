@@ -10,21 +10,6 @@ struct Channel {
     char lines[capacity][512];
 };
 static Channel* channel;
-static void validatePlace(const string& url,const string& allowed){
-    if(url.empty())return;
-    check(url.size()<=2048&&url.find_first_not_of(
-        "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_~/?&=+%:")==string::npos,
-        "invalid placeUrl characters");
-    if(url.rfind("rbxasset://",0)==0){
-        string file=url.substr(11);
-        check(file.size()>5&&file.size()<=120&&file.substr(file.size()-5)==".rbxl"&&
-            file.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-.",0)==string::npos
-            &&file.find("..")==string::npos,"expected rbxasset://filename.rbxl");
-        return;
-    }
-    check(url.rfind(allowed+"/",0)==0&&url.size()>allowed.size()+1,
-        "placeUrl must use the configured place origin or rbxasset://filename.rbxl");
-}
 static void emit(const char* msg,size_t len){
     if(InterlockedCompareExchange(&channel->writing,1,0))return;
     auto& line=channel->lines[(unsigned)channel->count%capacity];

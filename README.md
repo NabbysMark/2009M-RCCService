@@ -77,7 +77,7 @@ A response starting with `ready` confirms that the token works and the renderer 
 
 - Without [RCC_TOKEN](#set-up-rcc_token) the main service stays inactive.
 - Use an interactive Windows desktop with Direct3D 9 and a place open. RCC_HEADLESS=1 hides the renderer window using DWM. The renderer still needs a working viewport.
-- Merge the included content files into the client content directory for transparent avatars. Place rendering separately expects prepared models under content/RCCPlaces.
+- Merge the included content files into the client content directory for transparent avatars. URL-based place and model renders require a writable content/RCCPlaces directory.
 - RCC_GAME_ORIGIN selects the trusted game backend. RCC_PLACE_ORIGIN can specify a separate trusted place origin. Hosted places must also pass the client's trust checks. Use only trusted game content.
 
 ## HTTP API
@@ -100,15 +100,51 @@ An avatar request returns a base64 PNG.
 {"jobType":"render","renderType":"avatar","width":400,"height":400,"hideSky":true}
 ```
 
+### Model render
+
+Send `POST /OpenJob` with a local XML model under the client content folder or a direct URL on your configured model server. Replace the sample path with your own asset.
+
+```json
+{
+  "jobType": "render",
+  "renderType": "model",
+  "modelUrl": "rbxasset://Example.rbxm",
+  "width": 400,
+  "height": 400,
+  "hideSky": true
+}
+```
+
+RCC prepares a temporary model, loads the first object with `game:GetObjects(...)[1]`, parents it to Workspace and renders a base64 PNG. The model and temporary file are removed after the job. The defaults are 400 × 400 and a transparent background. Set `hideSky` to false to retain the sky and skip Thumbnail View. The same dimension and delay limits apply as for place renders.
+
+### Render asset URLs
+
+For hosted assets, set the exact trusted origins in PowerShell before starting the host. For example, with a local asset server on port 8080, use
+
+```powershell
+$env:RCC_PLACE_ORIGIN = 'http://127.0.0.1:8080'
+$env:RCC_MODEL_ORIGIN = 'http://127.0.0.1:8080'
+```
+
+```json
+{"jobType":"render","renderType":"model","modelUrl":"http://127.0.0.1:8080/asset/?id=42"}
+```
+
+```json
+{"jobType":"render","renderType":"place","placeUrl":"http://127.0.0.1:8080/asset/?id=123"}
+```
+
+The model origin defaults to RCC_PLACE_ORIGIN, which defaults to RCC_GAME_ORIGIN and then https://testsite2.roblox.com. Use a scheme and host with an optional port and no trailing slash. The endpoint must return HTTP 200 with legacy Roblox XML up to 64 MiB. Redirects, cookies, automatic authentication, DTDs and binary formats are unsupported. RCC needs write access to content/RCCPlaces. The renderer strips scripts, sounds, HopperBins and external content URLs. Use trusted assets. Models that rely on hosted textures may look different.
+
 ### Place render
 
-Send `POST /OpenJob` with `renderType` set to `place`. The request uses a local filename in `place`. The `placeUrl` field belongs to game-server jobs.
+Send `POST /OpenJob` with `placeUrl` pointing to an XML place. This example reads `content/Thrillville.rbxl` directly. RCC extracts the Workspace and uses the first direct Camera child when available.
 
 ```json
 {
   "jobType": "render",
   "renderType": "place",
-  "place": "Thrillville.rbxl",
+  "placeUrl": "rbxasset://Thrillville.rbxl",
   "width": 1280,
   "height": 720,
   "hideSky": false,
@@ -116,11 +152,11 @@ Send `POST /OpenJob` with `renderType` set to `place`. The request uses a local 
 }
 ```
 
-**Prepare the scene first.** Group the scene objects into a single Model in Studio and export it as `content/RCCPlaces/Thrillville.rbxm` under the client directory. RCC replaces the request's `.rbxl` extension with `.rbxm` when looking up the model. Renaming a place file alone won't convert it. To use a saved viewpoint, include a Camera as a direct child of the Model. RCC uses the first such Camera.
+For backwards compatibility, `"place": "Thrillville.rbxl"` still loads an existing prepared Model at `content/RCCPlaces/Thrillville.rbxm`. Send exactly one of `placeUrl` and `place`.
 
 | Field | Default | Accepted values |
 | --- | --- | --- |
-| `place` | Required | A filename ending in `.rbxl`. Use 1–96 ASCII letters, digits, spaces, underscores or hyphens before the extension. Start with a letter, digit or underscore. |
+| `placeUrl` | Required unless using `place` | Local `rbxasset://Name.rbxl` or a direct XML place URL at the configured origin |
 | `width`, `height` | 1280 × 720 | Integers from 1 to 2048 pixels each |
 | `hideSky` | `false` | Set to `true` to key out the pink sky using the included content files. |
 | `delayMs` | 0 | Integer from 0 to 5000. Increase this if assets need time to load. |
@@ -132,7 +168,7 @@ $headers = @{ Authorization = "Bearer $env:RCC_TOKEN" }
 $body = @{
     jobType = 'render'
     renderType = 'place'
-    place = 'Thrillville.rbxl'
+    placeUrl = 'rbxasset://Thrillville.rbxl'
 } | ConvertTo-Json -Compress
 
 $png = Invoke-RestMethod -Method Post -Uri 'http://127.0.0.1:64989/OpenJob' `
@@ -141,7 +177,7 @@ $path = Join-Path $PWD 'Thrillville.png'
 [IO.File]::WriteAllBytes($path, [Convert]::FromBase64String($png))
 ```
 
-If RCC reports `GetObjects failed to load prepared place`, check the filename, the `RCCPlaces` directory and the exported model's root class.
+If a render fails, verify the origin, the XML file and write access to `content/RCCPlaces`.
 
 ### Game server
 
