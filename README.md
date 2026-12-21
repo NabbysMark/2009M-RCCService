@@ -218,6 +218,10 @@ A game job returns HTTP 202. Poll /GetJob with the jobId to check startup. Repla
 
 Use a JSON object with jobId for status and close. Include expirationInSeconds for renewal. The control API listens on loopback. Game servers can bind UDP ports on other interfaces, and the legacy client may make external network requests.
 
+### Extra
+
+Before hooking the DLL. You can disable (or enable) shadows and bevels. These will change the look of your renders. Another thing is that you NEED Direct3D 9 Graphics mode to be on with the client.
+
 ## Third-party notices
 
 Microsoft Detours is distributed under the [MIT license](DETOURS-LICENSE.txt). The notice is also embedded in the DLL as resource 103.
