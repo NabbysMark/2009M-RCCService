@@ -3,7 +3,7 @@
 #include <deque>
 namespace games {
 struct Server {
-    string id,origin,placeUrl,placeOrigin,status="starting";
+    string id,origin,placeUrl,status="starting";
     int port,place;
     ULONGLONG deadline,finished=0;
     DWORD pid=0;
@@ -58,7 +58,6 @@ struct Process {
         view=(Channel*)MapViewOfFile(mem,FILE_MAP_ALL_ACCESS,0,0,sizeof(Channel));
         check(view!=nullptr,"job mapping failed");
         view->port=s.port;view->place=s.place;
-        strcpy_s(view->placeOrigin,s.placeOrigin.c_str());
         strcpy_s(view->placeUrl,s.placeUrl.c_str());
         strcpy_s(view->origin,s.origin.c_str());strcpy_s(view->id,s.id.c_str());
         group=CreateJobObjectA(nullptr,nullptr);
@@ -146,9 +145,8 @@ static pair<int,string> control(string op,jobs::Object fields){
         s->place=field<int>(fields,"placeId",1);
         check(s->port>=1024&&s->port<=65535&&s->port!=64989&&s->port!=64990&&s->place>0,"invalid port or placeId");
         s->origin=origin(field<string>(fields,"baseUrl",""));
-        s->placeOrigin=origin("","RCC_PLACE_ORIGIN",s->origin);
         s->placeUrl=field<string>(fields,"placeUrl","");
-        validatePlace(s->placeUrl,s->placeOrigin);
+        validatePlace(s->placeUrl,s->origin);
     }
     check(fields.empty(),"unknown job field");
     lock_guard guard(registry);

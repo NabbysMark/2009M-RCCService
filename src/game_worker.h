@@ -5,7 +5,7 @@ namespace games {
 constexpr int capacity=64;
 struct Channel {
     int port,place;
-    char id[65],origin[256],placeUrl[2049],placeOrigin[256];
+    char id[65],origin[256],placeUrl[2049];
     volatile LONG state,writing,count;
     char lines[capacity][512];
 };
@@ -56,8 +56,7 @@ static DWORD child(const char* name){
             origin.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-:",origin.find("//")+2)==string::npos
             &&port>=1024&&port<=65535&&place>0,"invalid game configuration");
         string placeUrl(channel->placeUrl,strnlen_s(channel->placeUrl,sizeof(channel->placeUrl)));
-        string placeOrigin(channel->placeOrigin,strnlen_s(channel->placeOrigin,sizeof(channel->placeOrigin)));
-        validatePlace(placeUrl,placeOrigin);
+        validatePlace(placeUrl,origin);
         suppressGui=true;
         install();
         output=(Output)((BYTE*)GetModuleHandleA(nullptr)+0x1e20e0);

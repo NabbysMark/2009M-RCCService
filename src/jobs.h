@@ -4,10 +4,10 @@
 #include <variant>
 
 namespace games {
-static string origin(string url,const char* variable="RCC_GAME_ORIGIN",string fallback="https://testsite2.roblox.com"){
+static string origin(string url=""){
     char buf[256]{};
-    check(GetEnvironmentVariableA(variable,buf,sizeof(buf))<sizeof(buf),"configured origin too long");
-    string allowed=*buf?buf:fallback;
+    check(GetEnvironmentVariableA("RCC_GAME_ORIGIN",buf,sizeof(buf))<sizeof(buf),"configured origin too long");
+    string allowed=*buf?buf:"https://testsite2.roblox.com";
     if(url.empty())url=allowed;
     if(url.back()=='/')url.pop_back();
     check(url==allowed&&url.size()<256&&(url.rfind("https://",0)==0||url.rfind("http://",0)==0)&&
@@ -28,7 +28,7 @@ static void validatePlace(const string& url,const string& allowed){
         return;
     }
     check(url.rfind(allowed+"/",0)==0&&url.size()>allowed.size()+1,
-        "placeUrl must use the configured place origin or rbxasset://filename.rbxl");
+        "placeUrl must use the configured game origin or rbxasset://filename.rbxl");
 }
 }
 
@@ -146,16 +146,16 @@ inline Job renderJob(Object fields){
                 file.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_./- ")==string::npos,
                 "expected rbxasset://filename.rbxm");
         }else{
-            auto allowed=games::origin("","RCC_MODEL_ORIGIN",games::origin("","RCC_PLACE_ORIGIN",games::origin("")));
+            auto allowed=games::origin();
             check(url.rfind(allowed+"/",0)==0&&url.size()>allowed.size()+1&&url.find_first_not_of(
                 "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-_~/?&=+%:")==string::npos,
-                "modelUrl must use the configured model origin");
+                "modelUrl must use the configured game origin");
         }
     }else if(fields.count("placeUrl")){
         check(!fields.count("place"),"specify only one of placeUrl or place");
         j.assetUrl=field<string>(fields,"placeUrl","");
         check(!j.assetUrl.empty(),"placeUrl cannot be empty");
-        games::validatePlace(j.assetUrl,games::origin("","RCC_PLACE_ORIGIN",games::origin("")));
+        games::validatePlace(j.assetUrl,games::origin());
     }else{
         check(fields.count("place")!=0,"expected placeUrl or place");
         string name=field<string>(fields,"place","");
