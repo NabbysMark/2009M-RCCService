@@ -2,6 +2,8 @@
 
 An x86 Windows DLL for render and game-server jobs with the 0.16.11.1 client. This project builds **RCC.dll** only. The client, launcher, game files and Microsoft runtime are separate requirements.
 
+This RCCService requires this build: [Download the client from Google Drive](https://drive.google.com/drive/folders/1f3ZRoc7Ieq-kOpK9uKkASMGWOjaM_27N)
+
 ## Build
 
 Use Visual Studio 2022 C++ x86 build tools, the Windows SDK and Microsoft Detours for x86. The tested Detours version is 4.0.1. Set VCPKG_ROOT to your vcpkg directory or set DETOURS_INCLUDE and DETOURS_LIB to the directories containing detours.h and the x86 detours.lib. Set VCVARS to vcvars32.bat if the Visual Studio installation is not detected.
