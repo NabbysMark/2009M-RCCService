@@ -3,18 +3,9 @@
 #include <charconv>
 #include <variant>
 
+#include "client_origin.h"
+
 namespace games {
-static string origin(string url=""){
-    char buf[256]{};
-    check(GetEnvironmentVariableA("RCC_GAME_ORIGIN",buf,sizeof(buf))<sizeof(buf),"configured origin too long");
-    string allowed=*buf?buf:"https://testsite2.roblox.com";
-    if(url.empty())url=allowed;
-    if(url.back()=='/')url.pop_back();
-    check(url==allowed&&url.size()<256&&(url.rfind("https://",0)==0||url.rfind("http://",0)==0)&&
-        url.size()>url.find("//")+2&&url.find_first_not_of("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.-:",url.find("//")+2)==string::npos,
-        "baseUrl must match RCC_GAME_ORIGIN (scheme and host, optional port, no path)");
-    return url;
-}
 static void validatePlace(const string& url,const string& allowed){
     if(url.empty())return;
     check(url.size()<=2048&&url.find_first_not_of(
@@ -155,7 +146,7 @@ inline Job renderJob(Object fields){
         check(!fields.count("place"),"specify only one of placeUrl or place");
         j.assetUrl=field<string>(fields,"placeUrl","");
         check(!j.assetUrl.empty(),"placeUrl cannot be empty");
-        games::validatePlace(j.assetUrl,games::origin());
+        games::validatePlace(j.assetUrl,j.assetUrl.rfind("rbxasset://",0)==0?string():games::origin());
     }else{
         check(fields.count("place")!=0,"expected placeUrl or place");
         string name=field<string>(fields,"place","");

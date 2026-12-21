@@ -78,7 +78,7 @@ A response starting with `ready` confirms that the token works and the renderer 
 - Without [RCC_TOKEN](#set-up-rcc_token) the main service stays inactive.
 - Use an interactive Windows desktop with Direct3D 9 and a place open. RCC_HEADLESS=1 hides the renderer window using DWM. The renderer still needs a working viewport.
 - Merge the included content files into the client content directory for transparent avatars. URL-based place and model renders require a writable content/RCCPlaces directory.
-- RCC_GAME_ORIGIN selects the trusted game backend. Hosted places must also pass the client's trust checks. Use only trusted game content.
+- RCC uses the client's `-BaseUrl` argument or the `Settings/BaseUrl` value in `AppSettings.xml` beside the executable. Hosted places must also pass the client's trust checks. Use only trusted game content.
 
 ## HTTP API
 
@@ -119,7 +119,7 @@ RCC prepares a temporary model, loads the first object with `game:GetObjects(...
 
 ### Render asset URLs
 
-Use the same backend for place and model URLs. The default is `https://testsite2.roblox.com`. Replace the example IDs with your own. Local `rbxasset://` files need no backend setup.
+Place and model URLs use the client's existing backend. No extra environment variables are required. Replace the sample host and IDs below with your own. Local `rbxasset://` files need no backend setup.
 
 ```json
 {"jobType":"render","renderType":"model","modelUrl":"https://testsite2.roblox.com/asset/?id=42"}
@@ -129,7 +129,7 @@ Use the same backend for place and model URLs. The default is `https://testsite2
 {"jobType":"render","renderType":"place","placeUrl":"https://testsite2.roblox.com/asset/?id=123"}
 ```
 
-For a custom backend, set `RCC_GAME_ORIGIN` once before starting RCC. Use the scheme and host with an optional port and no trailing slash. The renderer downloads XML directly using WinHTTP and checks the URL against that backend. Game servers pass place URLs to Studio, which also applies the client's trust checks.
+RCC reads the client's `-BaseUrl` argument first, then falls back to `Settings/BaseUrl` in the client's `AppSettings.xml`. Use an HTTP or HTTPS origin with an optional port. Restart the client after changing it. The optional game job field `baseUrl` must match this origin. The renderer downloads XML directly using WinHTTP and checks the URL against that backend. Game servers pass place URLs to Studio, which also applies the client's trust checks.
 
 The endpoint must return HTTP 200 with legacy Roblox XML up to 64 MiB. Redirects, cookies, automatic authentication, DTDs and binary formats are unsupported. RCC needs write access to content/RCCPlaces. The renderer strips scripts, sounds, HopperBins and external content URLs. Use trusted assets. Models that rely on hosted textures may look different.
 
