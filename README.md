@@ -36,6 +36,10 @@ Copy [BeaconBot.rbxm](content/BeaconBot.rbxm) into the client's `content` folder
 
 </details>
 
+## NOTICEE!!!!
+
+this is slopcoded by GPT 6.3 Astra testing the capabilities of the newest chatgpt model. Thanks.
+
 ## Build
 
 Use Visual Studio 2022 C++ x86 build tools, the Windows SDK and Microsoft Detours for x86. The tested Detours version is 4.0.1. Set VCPKG_ROOT to your vcpkg directory or set DETOURS_INCLUDE and DETOURS_LIB to the directories containing detours.h and the x86 detours.lib. Set VCVARS to vcvars32.bat if the Visual Studio installation is not detected.
