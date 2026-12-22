@@ -11,11 +11,12 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdarg>
+#include "console_log.h"
 inline FILE* renderLog=nullptr;
 inline void report(const char* fmt,...){
     va_list args;
     va_start(args,fmt);
-    vprintf(fmt,args);
+    consoleLog::print(fmt,args);
     va_end(args);
     if(renderLog){
         va_start(args,fmt);

@@ -156,12 +156,7 @@ static DWORD WINAPI worker(void*){
     if(AllocConsole()||GetConsoleWindow()){
         SetConsoleTitleW(headless?L"RCCService | Headless":L"RCCService | Debug");
         setServiceIcon();
-        HANDLE input=GetStdHandle(STD_INPUT_HANDLE);
-        DWORD mode=0;
-        if(GetConsoleMode(input,&mode))
-            SetConsoleMode(input,(mode|ENABLE_EXTENDED_FLAGS)&~ENABLE_QUICK_EDIT_MODE);
-        FILE* out=nullptr;
-        freopen_s(&out,"CONOUT$","w",stdout);
+        consoleLog::configure();
     }
     setvbuf(stdout,nullptr,_IONBF,0);
     try{

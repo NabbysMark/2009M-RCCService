@@ -64,6 +64,8 @@ The original unmodified client used during development had SHA-256 `cb6c67421f8c
 
 Once the compatible client loads `RCC.dll` as a dependency, open the client normally. No launcher, PowerShell script or environment variable is required to start the service. Placing the DLL next to an unconfigured executable alone does not load it.
 
+The Windows console supports mouse selection and up to 10,000 lines of scrollback in the classic console host. If selection pauses the display, press Esc to resume it. RCC continues processing jobs and writing the service log. The console keeps the latest 1,024 pending messages and reports any skipped lines.
+
 1. Look for **Initializing Roblox Web Service** and **Service Started on port 64989** in the RCC console.
 2. On a plain launch without arguments, RCC requests a blank document if Studio opens without a viewport. If the landing page stays open, press **Ctrl+N**. Use Direct3D 9.
 3. Main Studio output appears with a `[Studio]` prefix. Game-server output is tagged by job ID. When the DLL folder is writable, RCC also records output in `RCCService.log` beside the DLL. Keep the log private.
