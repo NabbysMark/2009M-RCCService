@@ -1,6 +1,6 @@
 # 2009M RCCService
 
-An x86 Windows DLL for render and game-server jobs with the 0.16.11.1 client. This project builds **RCC.dll** only. The client, launcher, game files and Microsoft runtime are separate requirements.
+An x86 Windows DLL for render and game-server jobs with the 0.16.11.1 client. This project builds **RCC.dll** only. The compatible client, content files and Microsoft runtime are separate requirements.
 
 This RCCService requires this build: [Download the client from Google Drive](https://drive.google.com/drive/folders/1f3ZRoc7Ieq-kOpK9uKkASMGWOjaM_27N)
 
@@ -56,62 +56,53 @@ Run `build.bat` from the repository. The binary is written to `out\RCC.dll`. Int
 | Ordinal | 1 |
 | Client version | 0.16.11.1 |
 
-The export has an undecorated name defined in src/RCC.def. It is an import anchor. Initialization happens on process attach. The host must already load RCC.dll as a normal dependency, including for game-server child processes. The DLL does not install itself or modify an executable. The PE export table has been checked. End-to-end operation with Stud_PE has not been tested.
+The export has an undecorated name defined in src/RCC.def. It is an import anchor. Initialization happens on process attach. The host must already load RCC.dll as a normal dependency, including for game-server child processes. The DLL does not install itself or modify an executable. Direct startup, the visible console, automatic token creation and an authenticated avatar render were verified with the supplied import-edited client. The build check accepts the original and file-aligned code section sizes.
 
 The original unmodified client used during development had SHA-256 `cb6c67421f8c9f06fcb74ffc0973144fd129feb4eab29ec1fb56587c350913d0`. Internal client interfaces are version-specific. Header checks only reject obvious mismatches. Use an isolated test environment with the matching client.
 
+## Automatic startup
+
+Once the compatible client loads `RCC.dll` as a dependency, open the client normally. No launcher, PowerShell script or environment variable is required to start the service. Placing the DLL next to an unconfigured executable alone does not load it.
+
+1. Look for **Initializing Roblox Web Service** and **Service Started on port 64989** in the RCC console.
+2. On a plain launch without arguments, RCC requests a blank document if Studio opens without a viewport. If the landing page stays open, press **Ctrl+N**. Use Direct3D 9.
+3. Main Studio output appears with a `[Studio]` prefix. Game-server output is tagged by job ID. When the DLL folder is writable, RCC also records output in `RCCService.log` beside the DLL. Keep the log private.
+
 ## Set up RCC_TOKEN
 
-`RCC_TOKEN` is a private password you create for the local RCC API. You don't need a Roblox account token or cookie. RCC reads it once at startup. Your backend sends the same value with each request.
+RCC automatically generates a random 32-byte API token and saves it with Windows DPAPI for the current Windows user at `%LOCALAPPDATA%\2009M-RCCService\token.dpapi`. It reuses that token on restart. The HTTP API still requires authentication. The token is separate from any Roblox login.
 
-These steps assume your client already loads `RCC.dll` as described under [Compatibility](#compatibility). **Use the same PowerShell window for all three steps.**
+### Send a request using the automatic token
 
-### 1. Generate a token
-
-Close any previous RCC instance. In File Explorer, open the folder containing `RobloxApp.exe`, type `powershell` in the address bar and press Enter. Paste this entire block and press Enter.
+This optional PowerShell example runs **after** the client starts. It reads the saved token under the same Windows account and checks readiness without displaying the token.
 
 ```powershell
-$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
-try {
-    $bytes = New-Object byte[] 32
-    $rng.GetBytes($bytes)
-    $env:RCC_TOKEN = [Convert]::ToBase64String($bytes)
-} finally {
-    $rng.Dispose()
-}
-$env:RCC_TOKEN.Length
-```
-
-You should see **44**. That's the length of the generated token. The token itself stays hidden. RCC accepts 32 to 128 ASCII characters. Keep the value out of screenshots, logs and source control.
-
-### 2. Start the client
-
-```powershell
-Start-Process -FilePath '.\RobloxApp.exe' -WorkingDirectory $PWD.Path -ArgumentList '-Script "return"'
-```
-
-Wait for `Service Started on port 64989` in the RCC console. Starting the client here lets it inherit `RCC_TOKEN`. Double-clicking the executable in File Explorer won't pass along the variable you just set.
-
-### 3. Check authentication
-
-```powershell
+Add-Type -AssemblyName System.Security
+$file = Join-Path $env:LOCALAPPDATA '2009M-RCCService\token.dpapi'
+$protected = [IO.File]::ReadAllBytes($file)
+$bytes = [Security.Cryptography.ProtectedData]::Unprotect(
+    $protected, $null, [Security.Cryptography.DataProtectionScope]::CurrentUser
+)
+$env:RCC_TOKEN = [Convert]::ToBase64String($bytes)
 $headers = @{ Authorization = "Bearer $env:RCC_TOKEN" }
 Invoke-RestMethod -Uri 'http://127.0.0.1:64989/ready' -Headers $headers
 ```
 
-A response starting with `ready` confirms that the token works and the renderer is ready. Reuse `-Headers $headers` for subsequent requests. If your backend reads `RCC_TOKEN` from its environment, start it from this same window so it inherits the value too.
+A backend running as the same Windows user can perform the same DPAPI unprotect and base64 conversion directly. Keep the value private. To rotate the saved token, stop RCC, move the protected file to a private backup location and restart the client. Update the backend with the new token.
 
-| What you see | What to do |
+### Optional backend-supplied token
+
+If your backend already supplies `RCC_TOKEN`, set it before starting the client. A 32–128 character printable ASCII value overrides the saved token for that process. An invalid override stops startup with an error. When using an override, use the same value for requests instead of reading the saved file.
+
+| Symptom | Check |
 | --- | --- |
-| Connection refused | Check that the client loaded RCC.dll and the console reported port 64989. If you set the token after launching the client, restart it from this window. |
-| HTTP 401 | The token in the request differs from the one RCC read at startup. If you generated a new token, restart RCC and your backend, then repeat step 3. |
-| HTTP 503 with `waiting for viewport` | Authentication succeeded. Wait for the Direct3D viewport to open and retry step 3. |
-
-**Next time:** The token is scoped to this PowerShell session. If you close the window and lose the token, stop the running RCC instance and repeat the steps above. Generating a new token in another window won't change a running service's password.
+| No console or log | Confirm the supported x86 client actually loads the current DLL and the x86 runtime is installed. |
+| Connection refused | Check the startup messages for a port conflict or a token storage failure. |
+| HTTP 401 | Confirm both processes use the same token and Windows account, or the same explicit override. |
+| HTTP 503 with `waiting for viewport` | Authentication succeeded. Open a Direct3D 9 place and retry. |
 
 ## Runtime
 
-- Without [RCC_TOKEN](#set-up-rcc_token) the main service stays inactive.
 - Use an interactive Windows desktop with Direct3D 9 and a place open. RCC_HEADLESS=1 hides the renderer window using DWM. The renderer still needs a working viewport.
 - Merge the included content files into the client content directory for transparent avatars. URL-based place and model renders require a writable content/RCCPlaces directory.
 - RCC uses the client's `-BaseUrl` argument or the `Settings/BaseUrl` value in `AppSettings.xml` beside the executable. Hosted places must also pass the client's trust checks. Use only trusted game content.

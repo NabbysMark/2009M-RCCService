@@ -1,6 +1,8 @@
 #include "common.h"
 #include "jobs.h"
+#include "service_auth.h"
 #include <thread>
+#include <share.h>
 #include <mutex>
 #include <atomic>
 static mutex renderMutex;
@@ -116,9 +118,31 @@ static void serve(SOCKET c,const string& token){
         report("[RCC] Render failed: %s\n",e.what());reply(c,503,e.what());
     }
 }
+// On a plain double-click, request Studio's New command once the main
+// frame is ready. Respect document and script arguments from the host.
+static bool plainLaunch(){
+    int count=0;
+    auto args=CommandLineToArgvW(GetCommandLineW(),&count);
+    if(!args)return false;
+    LocalFree(args);
+    return count==1;
+}
+static BOOL CALLBACK findStudioFrame(HWND window,LPARAM param){
+    if(GetWindow(window,GW_OWNER)||!IsWindowVisible(window))return TRUE;
+    if(!FindWindowExW(window,nullptr,L"MDIClient",nullptr))return TRUE;
+    *reinterpret_cast<HWND*>(param)=window;
+    return FALSE;
+}
+static bool requestBlankPlace(){
+    HWND frame=nullptr;
+    EnumThreadWindows(studioThread,findStudioFrame,reinterpret_cast<LPARAM>(&frame));
+    if(!frame||!IsWindowEnabled(frame)||viewport.load())return false;
+    constexpr UINT fileNew=0xE100; // MFC ID_FILE_NEW
+    return PostMessageW(frame,WM_COMMAND,fileNew,0)!=FALSE;
+}
 static DWORD WINAPI worker(void*){
     HANDLE stopEvent=nullptr;
-    bool localTest=GetEnvironmentVariableA("RCC_TEST_CLIENT",nullptr,0)!=0;
+    bool localTest=GetEnvironmentVariableA("RCC_TEST_CLIENT",nullptr,0)>1;
     char channel[100]{};
     if(GetEnvironmentVariableA("RCC_GAME_CHANNEL",channel,sizeof(channel))){
         SetEnvironmentVariableA("RCC_GAME_CHANNEL",nullptr);
@@ -128,18 +152,9 @@ static DWORD WINAPI worker(void*){
     char stamp[32]{};
     GetEnvironmentVariableA("RCC_START_MS",stamp,sizeof(stamp));
     launchTick=*stamp?_strtoui64(stamp,nullptr,10):GetTickCount64();
-    if(GetEnvironmentVariableA("RCC_HEADLESS",nullptr,0)){
-        if(!SetWindowsHookExW(WH_CALLWNDPROC,onStudioMessage,nullptr,studioThread))ExitProcess(7);
-        stopEvent=CreateEventW(nullptr,TRUE,FALSE,localTest?L"Local\\RCCService-64990-stop":L"Local\\RCCService-64989-stop");
-        if(!stopEvent||GetLastError()==ERROR_ALREADY_EXISTS)ExitProcess(4);
-        wchar_t path[MAX_PATH]{};
-        GetModuleFileNameW(serviceModule,path,MAX_PATH);
-        wchar_t* name=wcsrchr(path,L'\\');
-        if(!name||wcscpy_s(name+1,MAX_PATH-(name+1-path),L"RCCService.log"))ExitProcess(5);
-        _wfopen_s(&renderLog,path,L"w");
-    }
-    if(AllocConsole()){
-        SetConsoleTitleW(stopEvent?L"RCCService | Headless":L"RCCService | Debug");
+    bool headless=GetEnvironmentVariableA("RCC_HEADLESS",nullptr,0)>1;
+    if(AllocConsole()||GetConsoleWindow()){
+        SetConsoleTitleW(headless?L"RCCService | Headless":L"RCCService | Debug");
         setServiceIcon();
         HANDLE input=GetStdHandle(STD_INPUT_HANDLE);
         DWORD mode=0;
@@ -149,12 +164,23 @@ static DWORD WINAPI worker(void*){
         freopen_s(&out,"CONOUT$","w",stdout);
     }
     setvbuf(stdout,nullptr,_IONBF,0);
-    reportLine("Initializing Roblox Web Service");
     try{
-        char token[129]{};
-        DWORD n=GetEnvironmentVariableA("RCC_TOKEN",token,sizeof(token));
-        check(n>=32&&n<=128,"set RCC_TOKEN to 32-128 characters");
-        SetEnvironmentVariableA("RCC_TOKEN",nullptr);
+        wchar_t path[MAX_PATH]{};
+        DWORD length=GetModuleFileNameW(serviceModule,path,MAX_PATH);
+        if(length&&length<MAX_PATH){
+            wstring log(path);
+            log.resize(log.rfind(L'\\')+1);
+            log+=localTest?L"RCCService-test.log":L"RCCService.log";
+            renderLog=_wfsopen(log.c_str(),L"w",_SH_DENYWR);
+        }
+        reportLine("Initializing Roblox Web Service");
+        if(headless){
+            check(SetWindowsHookExW(WH_CALLWNDPROC,onStudioMessage,nullptr,studioThread)!=nullptr,"headless mode unavailable");
+            stopEvent=CreateEventW(nullptr,TRUE,FALSE,localTest?L"Local\\RCCService-64990-stop":L"Local\\RCCService-64989-stop");
+            check(stopEvent&&GetLastError()!=ERROR_ALREADY_EXISTS,"another headless RCC is already running");
+        }
+        bool supplied=GetEnvironmentVariableA("RCC_TOKEN",nullptr,0)>1;
+        const string token=auth::token(localTest);
         WSADATA data{};check(!WSAStartup(MAKEWORD(2,2),&data),"winsock failed");
         Gdiplus::GdiplusStartupInput input;ULONG_PTR cookie;
         check(Gdiplus::GdiplusStartup(&cookie,&input,nullptr)==Gdiplus::Ok,"GDI+ failed");
@@ -164,12 +190,30 @@ static DWORD WINAPI worker(void*){
         sockaddr_in a{};a.sin_family=AF_INET;a.sin_port=htons(localTest?64990:64989);a.sin_addr.s_addr=htonl(INADDR_LOOPBACK);
         check(bind(listener,(sockaddr*)&a,sizeof(a))==0,"port unavailable");
         install();
+        games::channel=&games::studioOutput;
+        try{games::installOutput();}
+        catch(const exception& e){report("[RCC] Studio output unavailable: %s\n",e.what());}
         check(!listen(listener,16),"listen failed");
         int addrSize=sizeof(a);
         check(getsockname(listener,(sockaddr*)&a,&addrSize)==0,"port lookup failed");
         report("Service Started on port %u\n",unsigned(ntohs(a.sin_port)));
+        if(!supplied)reportLine(localTest?"[RCC] Using protected test token":
+            "[RCC] Using protected token in %LOCALAPPDATA%\\2009M-RCCService\\token.dpapi");
         HWND lastRoot=nullptr;
+        bool needPlace=plainLaunch();
+        auto began=GetTickCount64();
         for(;;){
+            games::flushStudioOutput();
+            if(needPlace){
+                if(viewport.load())needPlace=false;
+                else if(GetTickCount64()-began>30000){
+                    reportLine("[RCC] No viewport yet. Open a blank place with Ctrl+N.");
+                    needPlace=false;
+                }else if(GetTickCount64()-began>1500&&requestBlankPlace()){
+                    reportLine("[RCC] Requested a blank place.");
+                    needPlace=false;
+                }
+            }
             if(stopEvent){
                 HWND root=GetAncestor(viewport.load(),GA_ROOT);
                 if(root&&root!=lastRoot){
@@ -182,12 +226,12 @@ static DWORD WINAPI worker(void*){
                     }
                 }
                 if(WaitForSingleObject(stopEvent,0)==WAIT_OBJECT_0)break;
-                fd_set incoming;FD_ZERO(&incoming);FD_SET(listener,&incoming);
-                timeval tv{0,200000};
-                int count=select(0,&incoming,nullptr,nullptr,&tv);
-                if(count==SOCKET_ERROR)break;
-                if(count==0)continue;
             }
+            fd_set incoming;FD_ZERO(&incoming);FD_SET(listener,&incoming);
+            timeval tv{0,200000};
+            int count=select(0,&incoming,nullptr,nullptr,&tv);
+            if(count==SOCKET_ERROR)break;
+            if(count==0)continue;
             SOCKET c=accept(listener,nullptr,nullptr);if(c==INVALID_SOCKET)break;
             if(clients>=32){closesocket(c);continue;}
             ++clients;
@@ -214,12 +258,20 @@ BOOL WINAPI DllMain(HINSTANCE module,DWORD reason,LPVOID){
         const auto image=reinterpret_cast<const BYTE*>(GetModuleHandleW(nullptr));
         const auto dos=reinterpret_cast<const IMAGE_DOS_HEADER*>(image);
         const auto nt=reinterpret_cast<const IMAGE_NT_HEADERS32*>(image+dos->e_lfanew);
+        // The original client and the supplied import-edited copy contain
+        // identical .text bytes. The latter reports the file-aligned size.
+        const auto text=IMAGE_FIRST_SECTION(nt);
         if(nt->FileHeader.Machine!=IMAGE_FILE_MACHINE_I386 ||
+           nt->FileHeader.TimeDateStamp!=0x4a3bc38b ||
            nt->OptionalHeader.AddressOfEntryPoint!=0x31a766 ||
            nt->OptionalHeader.ImageBase!=0x400000 ||
            !nt->FileHeader.NumberOfSections ||
-           IMAGE_FIRST_SECTION(nt)->Misc.VirtualSize!=0x49c454)return TRUE;
-        if(!GetEnvironmentVariableA("RCC_TOKEN",nullptr,0)&&!GetEnvironmentVariableA("RCC_GAME_CHANNEL",nullptr,0))return TRUE;
+           memcmp(text->Name,".text\0\0\0",8)!=0 ||
+           text->VirtualAddress!=0x1000 || text->SizeOfRawData!=0x49c600 ||
+           (text->Misc.VirtualSize!=0x49c454 && text->Misc.VirtualSize!=0x49c600)){
+            OutputDebugStringA("RCC: unsupported host image, expected 0.16.11.1");
+            return TRUE;
+        }
         if(!installStartup())OutputDebugStringA("RCC: using original performance counter order");
         HANDLE thread=CreateThread(nullptr,0,worker,nullptr,0,nullptr);
         if(!thread)return FALSE;

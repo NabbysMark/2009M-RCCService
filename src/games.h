@@ -85,17 +85,7 @@ struct Process {
         check(ResumeThread(pi.hThread)!=DWORD(-1),"Studio resume failed");
     }
     void drain(Server& s){
-        if(!view||InterlockedCompareExchange(&view->writing,1,0))return;
-        unsigned total=(unsigned)view->count;
-        if(total-cursor>capacity)cursor=total-capacity;
-        char batch[capacity][512];
-        unsigned n=0;
-        while(cursor!=total){
-            memcpy(batch[n],view->lines[cursor++%capacity],512);
-            batch[n++][511]=0;
-        }
-        InterlockedExchange(&view->writing,0);
-        for(unsigned i=0;i<n;++i)s.log(batch[i]);
+        if(view)drainOutput(*view,cursor,[&](const char* line){s.log(line);});
     }
 };
 static void supervise(shared_ptr<Server> s){

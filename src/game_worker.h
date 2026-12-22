@@ -19,7 +19,7 @@ static void emit(const char* msg,size_t len){
     InterlockedIncrement(&channel->count);
     InterlockedExchange(&channel->writing,0);
 }
-// RBX StandardOut, verified for the launcher's pinned VC90 build.
+// RBX StandardOut for the supported VC90 client.
 using Output=void(__thiscall*)(void*,int,const VC90String*);
 static Output output;
 static void __fastcall onOutput(void* self,void*,int kind,const VC90String* msg){
@@ -27,6 +27,34 @@ static void __fastcall onOutput(void* self,void*,int kind,const VC90String* msg)
     const char* text=data[6]<16?(const char*)(data+1):(const char*)data[1];
     if(data[5]&&data[5]<=data[6])emit(text,data[5]);
     output(self,kind,msg);
+}
+static void installOutput(){
+    output=(Output)((BYTE*)GetModuleHandleA(nullptr)+0x1e20e0);
+    check(!DetourTransactionBegin(),"output transaction failed");
+    if(DetourUpdateThread(GetCurrentThread())||DetourAttach((PVOID*)&output,onOutput)){
+        DetourTransactionAbort();throw runtime_error("output attach failed");
+    }
+    check(!DetourTransactionCommit(),"output commit failed");
+}
+// Keep console and disk writes off Studio's output thread.
+static Channel studioOutput{};
+template<class Sink>
+static void drainOutput(Channel& source,unsigned& cursor,Sink sink){
+    char batch[capacity][512];
+    unsigned n=0;
+    if(InterlockedCompareExchange(&source.writing,1,0))return;
+    unsigned total=(unsigned)source.count;
+    if(total-cursor>capacity)cursor=total-capacity;
+    while(cursor!=total){
+        memcpy(batch[n],source.lines[cursor++%capacity],512);
+        batch[n++][511]=0;
+    }
+    InterlockedExchange(&source.writing,0);
+    for(unsigned i=0;i<n;++i)sink(batch[i]);
+}
+static void flushStudioOutput(){
+    static unsigned cursor=0;
+    drainOutput(studioOutput,cursor,[](const char* line){report("[Studio] %s\n",line);});
 }
 static bool ownsPort(int port){
     DWORD size=0;
@@ -59,12 +87,7 @@ static DWORD child(const char* name){
         validatePlace(placeUrl,origin);
         suppressGui=true;
         install();
-        output=(Output)((BYTE*)GetModuleHandleA(nullptr)+0x1e20e0);
-        check(!DetourTransactionBegin(),"output transaction failed");
-        if(DetourUpdateThread(GetCurrentThread())||DetourAttach((PVOID*)&output,onOutput)){
-            DetourTransactionAbort();throw runtime_error("output attach failed");
-        }
-        check(!DetourTransactionCommit(),"output commit failed");
+        installOutput();
         while(!viewportReady())Sleep(25);
         mainWindow=GetAncestor(viewport.load(),GA_ROOT);
         auto resource=FindResourceA(serviceModule,MAKEINTRESOURCEA(102),MAKEINTRESOURCEA(10));
