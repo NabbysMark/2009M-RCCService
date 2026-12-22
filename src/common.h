@@ -30,6 +30,11 @@ using Microsoft::WRL::ComPtr;
 inline void check(bool ok,const char* why){if(!ok) throw runtime_error(why);}
 #include "script.h"
 struct Frame { int w=0,h=0; vector<DWORD> pixels; };
+// Give small thumbnails enough room for Studio's minimum window size.
+inline SIZE captureSize(int w,int h,int maxW=2048,int maxH=2048){
+    double scale=min({max(1.0,400.0/min(w,h)),double(maxW)/w,double(maxH)/h});
+    return {max(1L,lround(w*scale)),max(1L,lround(h*scale))};
+}
 inline string png(Frame& f,Job j){
     using namespace Gdiplus;
     // Key the supplied saturated magenta, including gaps enclosed by geometry.
@@ -50,7 +55,14 @@ inline string png(Frame& f,Job j){
         g.SetCompositingMode(CompositingModeSourceCopy);
         g.SetInterpolationMode(InterpolationModeHighQualityBicubic);
         ImageAttributes attrs;attrs.SetWrapMode(WrapModeTileFlipXY);
-        check(g.DrawImage(&src,Rect(0,0,j.w,j.h),0,0,f.w,f.h,UnitPixel,&attrs)==Ok,"resize failed");
+        // The D3D back buffer can differ from the requested viewport. Keep
+        // keyed subjects intact and fill opaque scenes with a centered crop.
+        const double sx=double(j.w)/f.w,sy=double(j.h)/f.h;
+        const double scale=j.sky?min(sx,sy):max(sx,sy);
+        const REAL w=REAL(f.w*scale),h=REAL(f.h*scale);
+        RectF target((j.w-w)*0.5f,(j.h-h)*0.5f,w,h);
+        check(g.Clear(Color(0,0,0,0))==Ok,"clear failed");
+        check(g.DrawImage(&src,target,0.f,0.f,REAL(f.w),REAL(f.h),UnitPixel,&attrs)==Ok,"resize failed");
     }
     ComPtr<IStream> stream;
     CLSID encoder={0x557cf406,0x1a04,0x11d3,{0x9a,0x73,0,0,0xf8,0x1e,0xf3,0x2e}};

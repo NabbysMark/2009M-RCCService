@@ -320,8 +320,16 @@ struct Restore {
 static void sizeAndFrame(HWND view,int width,int height,bool hideSky){
     RECT r{},c{};
     check(GetWindowRect(mainWindow,&r)&&GetClientRect(view,&c),"missing viewport");
-    check(SetWindowPos(mainWindow,nullptr,0,0,width+r.right-r.left-c.right,height+r.bottom-r.top-c.bottom,
-        SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)!=0,"resize failed");
+    auto resize=[&](SIZE size){
+        check(SetWindowPos(mainWindow,nullptr,0,0,size.cx+r.right-r.left-c.right,size.cy+r.bottom-r.top-c.bottom,
+            SWP_NOMOVE|SWP_NOZORDER|SWP_NOACTIVATE)!=0,"resize failed");
+    };
+    SIZE wanted=captureSize(width,height);
+    resize(wanted);
+    // When Windows caps one dimension, reduce the other before Thumbnail View.
+    check(GetClientRect(view,&c)&&GetWindowRect(mainWindow,&r),"missing resized viewport");
+    if(c.right>0&&c.bottom>0&&(c.right<wanted.cx||c.bottom<wanted.cy))
+        resize(captureSize(width,height,c.right,c.bottom));
     // Send synchronously, then count completed frames from the render viewport.
     if(hideSky){
         SendMessageA(mainWindow,WM_COMMAND,0x80D7,0);
