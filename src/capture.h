@@ -242,25 +242,28 @@ end
     construct(&s,source);
     handled=execute(self,s)!=0;
 }
-static void install(){
+static void install(bool captureFrames=true){
     auto base=(BYTE*)GetModuleHandleA(nullptr);
     drawGui=(DrawGui)(base+0x209000);
     layout=(Handler)(base+0x2aaf0);script=(Handler)(base+0x545e0);execute=(Execute)(base+0x533d0);
     construct=(Construct)GetProcAddress(GetModuleHandleA("msvcp90.dll"),
         "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z");
     check(construct!=nullptr,"VC90 string constructor unavailable");
-    ComPtr<IDirect3D9> api;api.Attach(Direct3DCreate9(D3D_SDK_VERSION));
-    check(api.Get()!=nullptr,"D3D9 unavailable");
-    HWND dummy=CreateWindowA("STATIC","",WS_POPUP,0,0,8,8,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
-    D3DPRESENT_PARAMETERS pp{};
-    pp.Windowed=TRUE;pp.SwapEffect=D3DSWAPEFFECT_DISCARD;pp.hDeviceWindow=dummy;
-    ComPtr<IDirect3DDevice9> dev;
-    HRESULT hr=api->CreateDevice(0,D3DDEVTYPE_HAL,dummy,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&dev);
-    if(SUCCEEDED(hr))endScene=(decltype(endScene))(*(void***)dev.Get())[42];
-    dev.Reset();DestroyWindow(dummy);
-    check(endScene!=nullptr,"D3D9 device unavailable");
+    if(captureFrames){
+        ComPtr<IDirect3D9> api;api.Attach(Direct3DCreate9(D3D_SDK_VERSION));
+        check(api.Get()!=nullptr,"D3D9 unavailable");
+        HWND dummy=CreateWindowA("STATIC","",WS_POPUP,0,0,8,8,nullptr,nullptr,GetModuleHandle(nullptr),nullptr);
+        D3DPRESENT_PARAMETERS pp{};
+        pp.Windowed=TRUE;pp.SwapEffect=D3DSWAPEFFECT_DISCARD;pp.hDeviceWindow=dummy;
+        ComPtr<IDirect3DDevice9> dev;
+        HRESULT hr=api->CreateDevice(0,D3DDEVTYPE_HAL,dummy,D3DCREATE_SOFTWARE_VERTEXPROCESSING,&pp,&dev);
+        if(SUCCEEDED(hr))endScene=(decltype(endScene))(*(void***)dev.Get())[42];
+        dev.Reset();DestroyWindow(dummy);
+        check(endScene!=nullptr,"D3D9 device unavailable");
+    }
     check(!DetourTransactionBegin(),"transaction failed");
-    if(DetourUpdateThread(GetCurrentThread())||DetourAttach((PVOID*)&endScene,onEndScene)||
+    if(DetourUpdateThread(GetCurrentThread())||
+       (captureFrames&&DetourAttach((PVOID*)&endScene,onEndScene))||
        DetourAttach((PVOID*)&drawGui,onDrawGui)||
        DetourAttach((PVOID*)&layout,onLayout)||DetourAttach((PVOID*)&script,onScript)){
         DetourTransactionAbort();throw runtime_error("attach failed");

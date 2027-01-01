@@ -207,6 +207,10 @@ If a render fails, verify the origin, the XML file and write access to `content/
 
 ### Game server
 
+Starting with v1.1.4, RCC launches game-server workers with the client's built-in `-No3D` option. Each worker uses a hidden Studio document for simulation and networking. It skips the graphics device and frame capture setup. Check `/GetJob` for `3D rendering disabled, UDP port verified` when startup succeeds.
+
+The parent still needs a working Direct3D 9 viewport for render jobs. Leave `-No3D` off the parent command line. No request fields or saved graphics settings need to change.
+
 A game job returns HTTP 202. Poll /GetJob with the jobId to check startup. Replace the example place with an existing local file.
 
 ```json
@@ -217,7 +221,7 @@ Use a JSON object with jobId for status and close. Include expirationInSeconds f
 
 ### Extra
 
-Before hooking the DLL. You can disable (or enable) shadows and bevels. These will change the look of your renders. Another thing is that you NEED Direct3D 9 Graphics mode to be on with the client.
+Shadows and bevels affect the appearance of rendered images. Configure them in the parent Studio client.
 
 ## Third-party notices
 

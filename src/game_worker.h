@@ -68,6 +68,16 @@ static bool ownsPort(int port){
     }
     return false;
 }
+// -No3D creates a hidden Studio document without a swap chain.
+static BOOL CALLBACK findGameDocument(HWND frame,LPARAM result){
+    if(GetWindow(frame,GW_OWNER))return TRUE;
+    HWND mdi=FindWindowExW(frame,nullptr,L"MDIClient",nullptr);
+    DWORD_PTR doc=0;
+    if(!mdi||!SendMessageTimeoutW(mdi,WM_MDIGETACTIVE,0,0,SMTO_ABORTIFHUNG|SMTO_BLOCK,500,&doc)||
+       !doc||!IsWindow(reinterpret_cast<HWND>(doc)))return TRUE;
+    *reinterpret_cast<HWND*>(result)=frame;
+    return FALSE;
+}
 static DWORD child(const char* name){
     HANDLE mem=OpenFileMappingA(FILE_MAP_ALL_ACCESS,FALSE,name);
     if(!mem)ExitProcess(8);
@@ -86,10 +96,14 @@ static DWORD child(const char* name){
         string placeUrl(channel->placeUrl,strnlen_s(channel->placeUrl,sizeof(channel->placeUrl)));
         validatePlace(placeUrl,origin);
         suppressGui=true;
-        install();
+        install(false);
         installOutput();
-        while(!viewportReady())Sleep(25);
-        mainWindow=GetAncestor(viewport.load(),GA_ROOT);
+        auto deadline=GetTickCount64()+40000;
+        while(!mainWindow&&GetTickCount64()<deadline){
+            EnumThreadWindows(studioThread,findGameDocument,reinterpret_cast<LPARAM>(&mainWindow));
+            if(!mainWindow)Sleep(25);
+        }
+        check(mainWindow!=nullptr,"No3D Studio document unavailable");
         auto resource=FindResourceA(serviceModule,MAKEINTRESOURCEA(102),MAKEINTRESOURCEA(10));
         check(resource!=nullptr,"server.lua missing");
         auto data=(const char*)LockResource(LoadResource(serviceModule,resource));

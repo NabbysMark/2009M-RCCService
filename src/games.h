@@ -68,7 +68,7 @@ struct Process {
         DWORD length=GetModuleFileNameA(nullptr,exe,MAX_PATH);
         check(length>0&&length<MAX_PATH,"client path unavailable");
         string cwd(exe);cwd.resize(cwd.rfind('\\'));
-        string cmd=string("\"")+exe+"\" -BaseUrl "+s.origin+" -Script \"return\"";
+        string cmd=string("\"")+exe+"\" -No3D -BaseUrl "+s.origin+" -Script \"return\"";
         string env;
         auto block=GetEnvironmentStringsA();
         check(block!=nullptr,"environment unavailable");
@@ -77,6 +77,7 @@ struct Process {
         FreeEnvironmentStringsA(block);
         env+="RCC_GAME_CHANNEL=";env+=key;env.push_back(0);
         STARTUPINFOA si{sizeof(si)};
+        si.dwFlags=STARTF_USESHOWWINDOW;si.wShowWindow=SW_HIDE;
         check(CreateProcessA(exe,cmd.data(),nullptr,nullptr,FALSE,CREATE_SUSPENDED,
             env.data(),cwd.c_str(),&si,&pi)!=FALSE,"Studio launch failed");
         if(!AssignProcessToJobObject(group,pi.hProcess)){
@@ -106,7 +107,7 @@ static void supervise(shared_ptr<Server> s){
                 s->stop("failed");break;
             }
             if(s->status=="starting"){
-                if(proc.view->state==1){s->status="running";s->log("Game Layout enabled, UDP port verified");}
+                if(proc.view->state==1){s->status="running";s->log("3D rendering disabled, UDP port verified");}
                 else if(now>=timeout){s->log("Startup timed out");s->stop("failed");break;}
             }
         }
